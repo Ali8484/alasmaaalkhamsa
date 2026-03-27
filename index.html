@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>لعبة النحو: ذا العلم - ذو العلم - ذي العلم</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* منع تحديد النص أثناء السحب */
+        }
+
+        body {
+            background: linear-gradient(145deg, #10172b 0%, #0a0f1f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Tahoma', 'Comic Neue', 'Cairo', sans-serif;
+            padding: 20px;
+        }
+
+        /* الحاوية الرئيسية */
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,255,240,0.1);
+            border-radius: 68px;
+            backdrop-filter: blur(2px);
+            padding: 20px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+        }
+
+        /* رأس اللعبة */
+        .game-header {
+            background-color: #21417b;
+            border-radius: 50px;
+            padding: 18px 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 0 #0e2a4f;
+        }
+        .game-header h1 {
+            color: #ffea9e;
+            font-size: 1.9rem;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0 #0a2a4a;
+        }
+        .game-header p {
+            color: #e9eef5;
+            font-weight: bold;
+            margin-top: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* لوحة الإحصائيات */
+        .stats-panel {
+            background-color: #1e293b;
+            border-radius: 60px;
+            padding: 12px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.4), 0 6px 12px rgba(0,0,0,0.2);
+        }
+        .score-box, .q-counter {
+            background: #0f172a;
+            padding: 8px 25px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #ffea9e;
+            box-shadow: inset 0 0 2px gold, 0 4px 8px black;
+        }
+        .score-box span, .q-counter span {
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        /* منطقة الأسئلة والأزرار القابلة للسحب */
+        .questions-area {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .question-card {
+            background: #fef9e8;
+            border-radius: 48px;
+            padding: 20px 25px;
+            box-shadow: 0 12px 0 #b3a577;
+            transition: all 0.1s ease;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: black;
+            background: #fff3db;
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            width: auto;
+            box-shadow: inset 0 0 0 2px #ffea9e, 0 5px 0 #ccb97c;
+            margin-bottom: 20px;
+        }
+
+        .blank-space {
+            display: inline-block;
+            min-width: 160px;
+            background: #f1e5c4;
+            border-bottom: 5px dashed #21417b;
+            margin: 0 8px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f3a6b;
+            padding: 0 12px;
+            border-radius: 30px;
+            transition: all 0.2s;
+        }
+        .blank-space.filled {
+            background: #d9e6ff;
+            border-bottom: 5px solid #ffb347;
+            color: #0c2e5e;
+        }
+
+        .drag-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0 10px;
+        }
+        .drag-word {
+            background: #21417b;
+            color: white;
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 14px 32px;
+            border-radius: 70px;
+            cursor: grab;
+            transition: 0.1s linear;
+            box-shadow: 0 8px 0 #0f2a4b;
+            text-align: center;
+            display: inline-block;
+            width: auto;
+            min-width: 150px;
+        }
+        .drag-word:active {
+            cursor: grabbing;
+        }
+        .drag-word.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        /* منطقة الأسباب (تظهر بعد ملء الفراغ) */
+        .reason-section {
+            margin-top: 25px;
+            background: #eef2ff;
+            border-radius: 40px;
+            padding: 15px 20px;
+            display: none;
+            border-right: 10px solid #21417b;
+        }
+        .reason-title {
+            font-weight: bold;
+            color: #1e293b;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+        .reason-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 10px 0;
+        }
+        .reason-btn {
+            background: #2d3e5f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 3px 0 #111827;
+        }
+        .reason-btn:hover {
+            background: #21417b;
+            transform: scale(0.97);
+        }
+        .feedback-msg {
+            margin-top: 12px;
+            font-weight: bold;
+            color: #0f2b3d;
+            background: #ffea9e;
+            display: inline-block;
+            padding: 5px 18px;
+            border-radius: 30px;
+        }
+
+        /* زر إعادة التعيين */
+        .reset-btn {
+            background: #21417b;
+            color: white;
+            font-size: 1.3rem;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            width: fit-content;
+            align-self: center;
+            box-shadow: 0 6px 0 #0f2a4b;
+            transition: 0.07s linear;
+        }
+        .reset-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #0f2a4b;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #ffea9e;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 700px) {
+            .question-text { font-size: 1.3rem; }
+            .drag-word { font-size: 1.2rem; padding: 10px 20px; min-width: 110px; }
+            .blank-space { min-width: 110px; font-size: 1.4rem; }
+        }
+        button {
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="game-header">
+        <h1>📖 لعبة الفراغات الذكية 📖</h1>
+        <p>اسحب الكلمة المناسبة إلى الفراغ، ثم اختر السبب الصحيح!</p>
+    </div>
+
+    <div class="stats-panel">
+        <div class="score-box">⭐ <span id="scoreValue">0</span> / <span id="totalQuestions">3</span></div>
+        <div class="q-counter">📌 السؤال <span id="currentQ">1</span> من 3</div>
+    </div>
+
+    <div class="questions-area" id="questionsArea">
+        <!-- سيتم إنشاء الأسئلة بواسطة JS -->
+    </div>
+
+    <div style="display: flex; justify-content: center;">
+        <button class="reset-btn" id="resetGameBtn">🔄 إعادة اللعبة من البداية</button>
+    </div>
+    <footer>✨ اسحب الإجابة الصحيحة ثم اختر السبب ✨</footer>
+</div>
+
+<script>
+    // ---------- بيانات الأسئلة ----------
+    const questionsData = [
+        {
+            text: "اثنى المدير على ...............",
+            correctAnswer: "ذي العلم",
+            options: ["ذا العلم", "ذو العلم", "ذي العلم"],
+            reason: "بسبب أن (على) حرف جر، والاسم بعدها يأتي مجرورًا بالكسرة، و(ذي) اسم من الأسماء الخمسة يجر بالياء.",
+            reasonShort: "لأن (على) حرف جر، والاسم المجرور يكون (ذي العلم)."
+        },
+        {
+            text: "فاز ............. بالجائزة",
+            correctAnswer: "ذو العلم",
+            options: ["ذا العلم", "ذو العلم", "ذي العلم"],
+            reason: "لأن (ذو) فاعل مرفوع بالألف لأنها من الأسماء الخمسة، وعلامة رفعها الواو ولكن (ذو) تكتب هكذا في حالة الرفع.",
+            reasonShort: "لأنها فاعل مرفوع، والأسماء الخمسة ترفع بالواو وتكتب (ذو)."
+        },
+        {
+            text: "يحترم المعلم ..............",
+            correctAnswer: "ذا العلم",
+            options: ["ذا العلم", "ذو العلم", "ذي العلم"],
+            reason: "لأن (يحترم) فعل متعدٍ، والمفعول به منصوب، والأسماء الخمسة تنصب بالألف، فتصبح (ذا).",
+            reasonShort: "لأن المفعول به منصوب، وعلامة نصب الأسماء الخمسة الألف (ذا)."
+        }
+    ];
+
+    // متغيرات حالة اللعبة
+    let currentIndex = 0;               // السؤال الحالي (0-based)
+    let scores = [false, false, false]; // هل حصل على نقطة لكل سؤال
+    let filledStatus = [false, false, false]; // هل تم ملء الفراغ في هذا السؤال
+    let reasonChosenStatus = [false, false, false]; // هل اختار السبب الصحيح في هذا السؤال
+    let draggedValue = null;            // القيمة التي يتم سحبها حاليًا
+    let currentQuestionAnswered = false; // منع السحب أو اختيار سبب بعد اكتمال السؤال بنجاح
+
+    // عناصر الصوت (بسيطة باستخدام Web Audio API أو Audio)
+    let correctSound = null;
+    let wrongSound = null;
+    let dragSound = null;
+    let completeSound = null;
+
+    function initSounds() {
+        // إنشاء أصوات باستخدام Oscillator قصير (لتوافق بدون ملفات خارجية) ولكن نبضات بسيطة
+        // بدلاً من ملفات خارجية، نستخدم AudioContext بنبضات بسيطة (أو يمكن استخدام new Audio)
+        // لكن لضمان عدم التعقيد: سننشئ أصوات باستخدام وظيفة beep
+        // نعرف وظيفة playTone
+        window.playBeep = (type) => {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.type = 'sine';
+                let frequency = 800;
+                let duration = 0.2;
+                if (type === 'correct') {
+                    frequency = 880;
+                    duration = 0.25;
+                    gainNode.gain.value = 0.3;
+                    // نغمة سريعة مرتفعة
+                    oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.2);
+                } else if (type === 'wrong') {
+                    frequency = 340;
+                    duration = 0.25;
+                    gainNode.gain.value = 0.25;
+                    oscillator.frequency.setValueAtTime(340, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.25);
+                } else if (type === 'drag') {
+                    frequency = 650;
+                    duration = 0.08;
+                    gainNode.gain.value = 0.15;
+                } else if (type === 'complete') {
+                    frequency = 520;
+                    duration = 0.12;
+                    gainNode.gain.value = 0.25;
+                    oscillator.frequency.setValueAtTime(520, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.12);
+                }
+                oscillator.start();
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                oscillator.stop(audioCtx.currentTime + duration);
+                // إغلاق context بعد فترة لتجنب تراكم
+                setTimeout(() => { audioCtx.close().catch(e=>{}); }, 300);
+            } catch(e) { console.log("Audio not supported"); }
+        };
+    }
+
+    // تحديث واجهة الأسئلة بناءً على currentIndex
+    let questionElements = [];
+
+    function renderCurrentQuestion() {
+        const container = document.getElementById("questionsArea");
+        // نعيد بناء السؤال الحالي فقط (أسلوب ديناميكي بسيط)
+        const qData = questionsData[currentIndex];
+        const isFilled = filledStatus[currentIndex];
+        const currentAnswerText = isFilled ? qData.correctAnswer : "_______";
+        const showReason = (filledStatus[currentIndex] === true && reasonChosenStatus[currentIndex] === false && !currentQuestionAnswered);
+        // لكن بعد اختيار السبب الصحيح يختفي السبب أو يظهر رسالة. سيكون لدينا منطقة سبب
+
+        // بناء html السؤال
+        let html = `
+            <div class="question-card" data-qidx="${currentIndex}">
+                <div class="question-text">
+                    ${qData.text.replace(".............", `<span class="blank-space" id="blank-${currentIndex}">${currentAnswerText === "_______" ? "______" : currentAnswerText}</span>`)}
+                </div>
+                <div class="drag-options" id="dragOptions-${currentIndex}">
+        `;
+        // إضافة الخيارات الثلاثة
+        qData.options.forEach(opt => {
+            html += `<div class="drag-word" draggable="true" data-word="${opt}">${opt}</div>`;
+        });
+        html += `</div>`;
+        // منطقة السبب (تظهر فقط إذا تم ملء الفراغ ولم يتم اختيار سبب صحيح بعد ولم يتم انتهاء السؤال نهائيا)
+        let reasonDisplayStyle = (filledStatus[currentIndex] && !reasonChosenStatus[currentIndex] && !currentQuestionAnswered) ? "block" : "none";
+        html += `<div class="reason-section" id="reasonSection-${currentIndex}" style="display: ${reasonDisplayStyle};">`;
+        html += `<div class="reason-title">🔍 اختر السبب المناسب للإجابة:</div>`;
+        html += `<div class="reason-buttons" id="reasonBtns-${currentIndex}">`;
+        // نعرض سببان: السبب الصحيح وسبب خاطئ (لكي يكون اختيار)
+        const wrongReason = qData.correctAnswer === "ذي العلم" ? "لأن الفاعل مرفوع" : (qData.correctAnswer === "ذو العلم" ? "لأن المفعول به منصوب" : "لأن الاسم بعد حرف الجر مرفوع");
+        const correctReasonText = qData.reasonShort;
+        const fakeReason = (qData.correctAnswer === "ذي العلم") ? "لأن (ذو) تستخدم للرفع فقط." : (qData.correctAnswer === "ذو العلم") ? "لأن (ذي) تكون في حالة الجر فقط." : "لأن الفاعل يكون (ذو) دائمًا.";
+        html += `<button class="reason-btn" data-reason-type="correct">✅ ${correctReasonText}</button>`;
+        html += `<button class="reason-btn" data-reason-type="wrong">❌ ${fakeReason}</button>`;
+        html += `</div><div id="reasonFeedback-${currentIndex}" class="feedback-msg"></div>`;
+        html += `</div>`;
+        // رسالة عند اكتمال السؤال بنجاح
+        if (reasonChosenStatus[currentIndex] && filledStatus[currentIndex]) {
+            html += `<div class="feedback-msg" style="background:#b6e6b6; color:#004d00;">✔️ أحسنت! أكملت السؤال بنجاح.</div>`;
+        } else if (filledStatus[currentIndex] && !reasonChosenStatus[currentIndex] && !currentQuestionAnswered) {
+            // لم يختر بعد
+        } else if (!filledStatus[currentIndex]) {
+            // nothing
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+
+        // إضافة أحداث السحب والإفلات
+        const dragWords = document.querySelectorAll(`#dragOptions-${currentIndex} .drag-word`);
+        const blankSpan = document.getElementById(`blank-${currentIndex}`);
+        
+        dragWords.forEach(el => {
+            el.setAttribute('draggable', 'true');
+            el.addEventListener('dragstart', handleDragStart);
+            el.addEventListener('dragend', handleDragEnd);
+        });
+        
+        if (blankSpan) {
+            blankSpan.addEventListener('dragover', (e) => { e.preventDefault(); });
+            blankSpan.addEventListener('drop', handleDropOnBlank);
+        }
+        
+        // إضافة مستمعين لأزرار السبب إذا كانت المنطقة ظاهرة
+        if (reasonDisplayStyle === "block") {
+            const correctBtn = document.querySelector(`#reasonBtns-${currentIndex} .reason-btn[data-reason-type="correct"]`);
+            const wrongBtn = document.querySelector(`#reasonBtns-${currentIndex} .reason-btn[data-reason-type="wrong"]`);
+            if (correctBtn) correctBtn.addEventListener('click', () => handleReasonChoice(true));
+            if (wrongBtn) wrongBtn.addEventListener('click', () => handleReasonChoice(false));
+        }
+        
+        // تحديث عداد النقاط وترتيب السؤال
+        updateStatsDisplay();
+    }
+    
+    function handleDragStart(e) {
+        if (currentQuestionAnswered || filledStatus[currentIndex]) {
+            e.preventDefault();
+            playBeep('wrong');
+            return false;
+        }
+        draggedValue = e.target.getAttribute('data-word');
+        e.dataTransfer.setData("text/plain", draggedValue);
+        e.target.classList.add('dragging');
+        playBeep('drag');
+    }
+    function handleDragEnd(e) {
+        e.target.classList.remove('dragging');
+        draggedValue = null;
+    }
+    
+    function handleDropOnBlank(e) {
+        e.preventDefault();
+        if (currentQuestionAnswered || filledStatus[currentIndex]) {
+            playBeep('wrong');
+            return;
+        }
+        const droppedWord = e.dataTransfer.getData("text/plain");
+        if (!droppedWord) return;
+        const currentQ = questionsData[currentIndex];
+        if (droppedWord === currentQ.correctAnswer) {
+            // الإجابة صحيحة
+            filledStatus[currentIndex] = true;
+            // تحديث الفراغ المعروض
+            const blankSpan = document.getElementById(`blank-${currentIndex}`);
+            if (blankSpan) {
+                blankSpan.innerText = currentQ.correctAnswer;
+                blankSpan.classList.add('filled');
+            }
+            playBeep('correct');
+            // إظهار منطقة السبب بعد ملء الفراغ
+            const reasonDiv = document.getElementById(`reasonSection-${currentIndex}`);
+            if (reasonDiv) reasonDiv.style.display = "block";
+            // إعادة تقديم المنطقة لتفعيل الأزرار (نقوم بتحديث جزئي)
+            // لكن لتجنب إعادة بناء كامل، نقوم ببساطة بإعادة عرض منطقة السبب وجعل الأزرار تعمل
+            attachReasonEvents();
+            // تحديث الـ drag options لتعطيل السحب مرة أخرى
+            const dragDiv = document.getElementById(`dragOptions-${currentIndex}`);
+            if(dragDiv) {
+                const allDrags = dragDiv.querySelectorAll('.drag-word');
+                allDrags.forEach(d => d.setAttribute('draggable', 'false'));
+            }
+        } else {
+            // إجابة خاطئة
+            playBeep('wrong');
+            const blankSpan = document.getElementById(`blank-${currentIndex}`);
+            if (blankSpan) {
+                blankSpan.style.backgroundColor = "#ffc9c9";
+                setTimeout(() => { if(blankSpan) blankSpan.style.backgroundColor = ""; }, 300);
+            }
+            // رسالة خطأ عائمة
+            let fb = document.getElementById(`reasonFeedback-${currentIndex}`);
+            if(!fb) {
+                // create temp
+            }
+            const msgDiv = document.getElementById(`reasonFeedback-${currentIndex}`) || document.createElement('div');
+            if(msgDiv && msgDiv.classList) {
+                msgDiv.innerText = "❌ إجابة خاطئة، حاول مرة أخرى!";
+                msgDiv.style.display = "block";
+                setTimeout(()=> { msgDiv.innerText = ""; }, 800);
+            }
+        }
+        e.dataTransfer.clearData();
+    }
+    
+    function attachReasonEvents() {
+        const idx = currentIndex;
+        const correctBtn = document.querySelector(`#reasonBtns-${idx} .reason-btn[data-reason-type="correct"]`);
+        const wrongBtn = document.querySelector(`#reasonBtns-${idx} .reason-btn[data-reason-type="wrong"]`);
+        if (correctBtn) {
+            correctBtn.replaceWith?.(correctBtn.cloneNode(true));
+            const newCorrect = document.querySelector(`#reasonBtns-${idx} .reason-btn[data-reason-type="correct"]`);
+            if(newCorrect) newCorrect.addEventListener('click', () => handleReasonChoice(true));
+        }
+        if (wrongBtn) {
+            wrongBtn.replaceWith?.(wrongBtn.cloneNode(true));
+            const newWrong = document.querySelector(`#reasonBtns-${idx} .reason-btn[data-reason-type="wrong"]`);
+            if(newWrong) newWrong.addEventListener('click', () => handleReasonChoice(false));
+        }
+    }
+    
+    function handleReasonChoice(isCorrect) {
+        if (currentQuestionAnswered) return;
+        if (!filledStatus[currentIndex]) {
+            playBeep('wrong');
+            return;
+        }
+        if (reasonChosenStatus[currentIndex]) return;
+        const feedbackDiv = document.getElementById(`reasonFeedback-${currentIndex}`);
+        if (isCorrect) {
+            // السبب صحيح
+            reasonChosenStatus[currentIndex] = true;
+            if (!scores[currentIndex]) {
+                scores[currentIndex] = true;
+                updateStatsDisplay();
+                playBeep('complete');
+            } else {
+                playBeep('correct');
+            }
+            feedbackDiv.innerText = "🎉 ممتاز! سبب صحيح + نقطة! 🎉";
+            feedbackDiv.style.background = "#c8f0c1";
+            // إغلاق منطقة السبب بعد نجاح وإظهار رسالة اكتمال
+            const reasonSec = document.getElementById(`reasonSection-${currentIndex}`);
+            if(reasonSec) reasonSec.style.display = "none";
+            // إظهار رسالة مكتملة
+            const cardDiv = document.querySelector(`.question-card[data-qidx="${currentIndex}"]`);
+            if(cardDiv && !document.getElementById(`completeMsg-${currentIndex}`)) {
+                const msgDiv = document.createElement('div');
+                msgDiv.id = `completeMsg-${currentIndex}`;
+                msgDiv.className = "feedback-msg";
+                msgDiv.style.background = "#b9f6ca";
+                msgDiv.innerText = "✔️ لقد أكملت السؤال بنجاح! ✔️";
+                cardDiv.appendChild(msgDiv);
+            }
+            currentQuestionAnswered = true;
+            // بعد 0.6 ثانية الانتقال للسؤال التالي تلقائياً
+            setTimeout(() => {
+                if (currentIndex + 1 < questionsData.length) {
+                    nextQuestion();
+                } else {
+                    // انتهت اللعبة
+                    const container = document.getElementById("questionsArea");
+                    const completeMsgAll = document.createElement("div");
+                    completeMsgAll.style.background = "#ffea9e";
+                    completeMsgAll.style.padding = "20px";
+                    completeMsgAll.style.borderRadius = "40px";
+                    completeMsgAll.style.textAlign = "center";
+                    completeMsgAll.innerHTML = `<h2>🏆 تهانينا! 🏆</h2><p>لقد أكملت جميع الأسئلة بنجاح!</p>`;
+                    container.appendChild(completeMsgAll);
+                    playBeep('complete');
+                    // تعطيل السحب تماماً
+                }
+            }, 600);
+        } else {
+            // سبب خاطئ
+            playBeep('wrong');
+            feedbackDiv.innerText = "❌ سبب غير صحيح، حاول مجددًا ❌";
+            feedbackDiv.style.background = "#ffc9c9";
+            setTimeout(() => {
+                if(feedbackDiv && !reasonChosenStatus[currentIndex]) feedbackDiv.innerText = "";
+            }, 1000);
+        }
+    }
+    
+    function nextQuestion() {
+        if (currentIndex + 1 < questionsData.length) {
+            currentIndex++;
+            currentQuestionAnswered = false;
+            // إعادة عرض السؤال الجديد مع الحفاظ على حالته المخزنة (إذا كان مكتملاً سابقاً؟ لكن لأننا نمر فقط للأمام)
+            // لكن نضمن أن الحالة لكل سؤال مستقلة 
+            renderCurrentQuestion();
+            // تحديث عداد السؤال
+            document.getElementById("currentQ").innerText = currentIndex + 1;
+            // إذا كان السؤال الجديد قد اكتمل سابقاً (حالة نادرة بعد الريست)
+            if (filledStatus[currentIndex] && reasonChosenStatus[currentIndex]) {
+                currentQuestionAnswered = true;
+                // عرض رسالة اكتمال
+            }
+        } else {
+            // النهاية
+        }
+    }
+    
+    function updateStatsDisplay() {
+        let totalScore = scores.filter(v=>v===true).length;
+        document.getElementById("scoreValue").innerText = totalScore;
+        document.getElementById("currentQ").innerText = currentIndex + 1;
+    }
+    
+    function resetGame() {
+        currentIndex = 0;
+        scores = [false, false, false];
+        filledStatus = [false, false, false];
+        reasonChosenStatus = [false, false, false];
+        currentQuestionAnswered = false;
+        draggedValue = null;
+        renderCurrentQuestion();
+        updateStatsDisplay();
+        playBeep('drag'); // صوت خفيف
+    }
+    
+    // تهيئة أولية
+    function initGame() {
+        initSounds();
+        resetGame();
+        document.getElementById("resetGameBtn").addEventListener("click", () => {
+            resetGame();
+        });
+    }
+    
+    window.addEventListener('load', initGame);
+</script>
+</body>
+</html>
